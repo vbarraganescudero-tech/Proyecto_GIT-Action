@@ -46,15 +46,7 @@ jobs:
           aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
           aws-region: us-east-1
           
-      # 4. Crear el bucket del estado (si ya existe, no falla)
-      - name: Crear bucket del estado
-        run: aws s3 mb "s3://$TF_BACKET" --region us-east-1
-
-      # 4.1. Esperar a que el bucket esté disponible
-      - name: Esperar al bucket
-        run: aws s3api wait bucket-exists --bucket "$TF_BACKET"
-        
-      # 4.2. Crea el backend.tf para guardar el estado en S3
+      # 4. Crea el backend.tf para guardar el estado en S3
       - name: Configurar estado en S3
         run: |
           cat > backend.tf <<EOF
