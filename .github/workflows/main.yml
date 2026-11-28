@@ -1,0 +1,58 @@
+# Nombre del workflow en la pestaña Actions
+name: Subir terraform a aws
+
+# Se lanza a mano desde la pestaña Actions
+on:
+  workflow_dispatch:
+
+jobs:
+  maquina:
+    # Máquina de GitHub donde se ejecuta
+    runs-on: ubuntu-latest
+
+    # Evita que dos ejecuciones toquen el mismo estado a la vez
+    concurrency:
+      group: terraform-asir-aws
+      cancel-in-progress: false
+
+    # Variables de entorno para todos los pasos
+    env:
+      # Nombre del bucket S3 del estado, guardado como variable del repo
+      TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+
+    steps:
+      # 1. Action de terceros: descarga el repositorio
+      - name: Obtener archivos del repositorio
+        uses: actions/checkout@v4
+
+      # 2. Action de terceros: instala Terraform
+      - name: Instalar terraform
+        uses: hashicorp/setup-terraform@v3
+
+      # 3. Action de terceros: carga las credenciales de AWS Academy desde los secrets
+      - name: Configurar credenciales AWS
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+          aws-region: us-east-1
+
+      # 4. Crea el backend.tf para guardar el estado en S3
+      - name: Configurar estado en S3
+        run: |
+          cat > backend.tf <<EOF
+          terraform {
+            backend "s3" {
+              bucket       = "$TF_STATE_BUCKET"
+              key          = "terraformAsir/terraform.tfstate"
+              region       = "us-east-1"
+              encrypt      = true
+              use_lockfile = true
+            }
+          }
+          EOF
+
+      # 5. Inicializa Terraform con el backend S3
+      - name: Terraform Init
+        run: terraform init
