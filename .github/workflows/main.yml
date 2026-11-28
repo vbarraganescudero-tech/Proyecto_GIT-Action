@@ -72,11 +72,11 @@ jobs:
       - name: Terraform plan
         if: inputs.menu == 'plan'
         run: terraform plan
-      - name: Terraform plan
       # Crear
+      - name: Terraform apply
         if: inputs.menu == 'apply'
         run: terraform apply -auto-approve
       # borrar
-      - name: Terraform plan
+      - name: Terraform destroy
         if: inputs.menu == 'destroy'
         run: terraform destroy -auto-approve
