@@ -1,0 +1,29 @@
+# Nombre y descripción de la action local
+name: Configurar backend S3
+description: Crea el backend.tf para guardar el estado de Terraform en S3
+
+# Dato que recibe desde el workflow
+inputs:
+  bucket:
+    description: Nombre del bucket S3 del estado
+    required: true
+
+# Tipo composite: agrupa pasos de shell
+runs:
+  using: composite
+  steps:
+    # Genera el backend.tf con el bucket recibido
+    - name: Crear backend.tf
+      shell: bash
+      run: |
+        cat > backend.tf <<EOF
+        terraform {
+          backend "s3" {
+            bucket       = "${{ inputs.bucket }}"
+            key          = "terraformAsir/terraform.tfstate"
+            region       = "us-east-1"
+            encrypt      = true
+            use_lockfile = true
+          }
+        }
+        EOF
