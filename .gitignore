@@ -1,0 +1,9 @@
+# Providers descargados (pesa mucho y se regenera con terraform init)
+.terraform/
+
+# Estado de Terraform: contiene IDs e IPs de tu infraestructura
+*.tfstate
+*.tfstate.*
+
+# Planes guardados
+*.tfplan
