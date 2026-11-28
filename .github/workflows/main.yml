@@ -48,7 +48,7 @@ jobs:
           
       # 4. Crear el bucket del estado (si ya existe, no falla)
       - name: Crear bucket del estado
-        run: aws s3 mb "s3://$TF_BACKET" --region us-east-1 || true
+        run: aws s3 mb "s3://$TF_BACKET" --region us-east-1
 
       # 4.1. Esperar a que el bucket esté disponible
       - name: Esperar al bucket
