@@ -46,20 +46,11 @@ jobs:
           aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
           aws-region: us-east-1
           
-      # 4. Crea el backend.tf para guardar el estado en S3
+      # 4. Action local: crea el backend.tf para el estado en S3
       - name: Configurar estado en S3
-        run: |
-          cat > backend.tf <<EOF
-          terraform {
-            backend "s3" {
-              bucket       = "$TF_BACKET"
-              key          = "terraformAsir/terraform.tfstate"
-              region       = "us-east-1"
-              encrypt      = true
-              use_lockfile = true
-            }
-          }
-          EOF
+        uses: ./.github/actions/backet_estado
+        with:
+          bucket: ${{ vars.TF_BACKET }}
 
       # 5. Inicializa,inpeccionar,crear y borrar Terraform con el backend S3
       # inicicializar
