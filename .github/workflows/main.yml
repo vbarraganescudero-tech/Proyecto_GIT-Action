@@ -46,12 +46,6 @@ jobs:
           aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
           aws-region: us-east-1
       
-      # Diagnóstico: muestra la cuenta de AWS usada y lista el bucket
-      - name: Comprobar acceso a AWS
-        run: |
-          aws sts get-caller-identity
-          aws s3 ls "s3://${{ vars.TF_BACKET }}" --recursive  
-      
       # 4. Action local: crea el backend.tf para el estado en S3
       - name: Configurar estado en S3
         uses: ./.github/actions/backet_estado
