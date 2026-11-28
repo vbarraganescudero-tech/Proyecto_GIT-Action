@@ -4,6 +4,14 @@ name: Subir terraform a aws
 # Se lanza a mano desde la pestaña Actions
 on:
   workflow_dispatch:
+    inputs:
+      menu:
+        description: "Elige inpecionar,crear o borrar"
+        type: choice
+        options:
+          - plan
+          - apply
+          - destroy
 
 jobs:
   maquina:
@@ -53,6 +61,22 @@ jobs:
           }
           EOF
 
-      # 5. Inicializa Terraform con el backend S3
+      # 5. Inicializa,inpeccionar,crear y borrar Terraform con el backend S3
+      # inicicializar
       - name: Terraform Init
         run: terraform init
+      # Validar
+      - name: Terraform validate
+        run: terraform validate
+      # Inspeccionar
+      - name: Terraform plan
+        if: inputs.menu == 'plan'
+        run: terraform plan
+      - name: Terraform plan
+      # Crear
+        if: inputs.menu == 'apply'
+        run: terraform apply -auto-approve
+      # borrar
+      - name: Terraform plan
+        if: inputs.menu == 'destroy'
+        run: terraform destroy -auto-approve
